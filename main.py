@@ -30,11 +30,15 @@ def get_db():
 
 class TaskCreate(BaseModel):
     title: str
+    priority: str = "Medium"
+    deadline: str | None = None
 
 
 class TaskUpdate(BaseModel):
     title: str
     completed: bool
+    priority: str = "Medium"
+    deadline: str | None = None
 
 
 @app.get("/")
@@ -50,9 +54,11 @@ def get_tasks(db: Session = Depends(get_db)):
 @app.post("/tasks")
 def create_task(task: TaskCreate, db: Session = Depends(get_db)):
     new_task = models.Task(
-        title=task.title,
-        completed=False,
-    )
+    title=task.title,
+    completed=False,
+    priority=task.priority,
+    deadline=task.deadline,
+)
 
     db.add(new_task)
     db.commit()
@@ -74,6 +80,8 @@ def update_task(
 
     task.title = updated_task.title
     task.completed = updated_task.completed
+    task.priority = updated_task.priority
+    task.deadline = updated_task.deadline
 
     db.commit()
     db.refresh(task)
